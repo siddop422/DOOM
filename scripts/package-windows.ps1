@@ -6,6 +6,7 @@ $BuildRoot = Join-Path $RepoRoot "build"
 $ReleaseRoot = Join-Path $RepoRoot "release"
 $InstallerScript = Join-Path $RepoRoot "packaging\windows\installer.iss"
 if (!(Test-Path (Join-Path $StageRoot "DOOM.exe"))) { throw "Run build-windows.ps1 first." }
+if (!(Test-Path (Join-Path $StageRoot "libfluidsynth-3.dll"))) { throw "Required FluidSynth runtime is missing; rebuild with scripts/build-windows.ps1." }
 if (Test-Path $ReleaseRoot) { Remove-Item $ReleaseRoot -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $ReleaseRoot | Out-Null
 
@@ -24,21 +25,32 @@ if (!(Test-Path (Join-Path $ReleaseRoot "DOOM-Setup.exe"))) { throw "Installer o
 
 Copy-Item (Join-Path $StageRoot "DOOM.exe") (Join-Path $ReleaseRoot "DOOM.exe") -Force
 Copy-Item (Join-Path $BuildRoot "DOOM-engine-source.zip") (Join-Path $ReleaseRoot "DOOM-engine-source.zip") -Force
+Copy-Item (Join-Path $BuildRoot "FluidSynth-source.zip") (Join-Path $ReleaseRoot "FluidSynth-source.zip") -Force
 $notes = @'
-# DOOM for Windows — v1.0.0
+# DOOM for Windows — v1.0.1
 
-Offline package: Chocolate Doom 3.1.1 x64 with Freedoom 0.13.0 Phase 1 and Phase 2.
+Fix release for the missing FluidSynth runtime DLL on Windows.
 
+## Downloads
 - DOOM-Windows-x64.zip: extract and run DOOM.exe.
 - DOOM-Setup.exe: install and launch using the Start Menu shortcut.
-- DOOM.exe: engine alone; download the portable ZIP for game data and DLLs.
-- DOOM-engine-source.zip: matching upstream engine source.
+- DOOM.exe: engine alone; download the portable ZIP for game data and runtime DLLs.
+- DOOM-engine-source.zip: corresponding Chocolate Doom source.
+- FluidSynth-source.zip: corresponding FluidSynth source for the bundled LGPL runtime.
 - SHA256SUMS.txt: hashes for the downloadable files.
 
-Controls: Arrow keys move/turn; Alt+Left/Right strafe; Ctrl fires; Space uses doors/switches;
-Shift runs; Tab opens the automap; Esc opens the menu. Configure alternate keys with
-DOOM-Configuration.exe. No mouse is required.
+## Included
+Chocolate Doom 3.1.1 (Windows x64), Freedoom 0.13.0 Phase 1 + Phase 2, and the official
+FluidSynth 2.6.3 x64 runtime with its DLL dependencies. The package includes the
+libfluidsynth-3.dll compatibility filename required by the SDL_mixer build.
+
 No proprietary commercial Doom IWAD files are included.
+
+## Controls
+Arrow keys move/turn; Alt+Left/Right strafes; Ctrl fires; Space uses doors/switches;
+Shift runs; Tab opens the automap; Esc opens the menu. Use DOOM-Configuration.exe to remap keys.
+
+See README.md in the repository for third-party license notices.
 '@
 Set-Content (Join-Path $ReleaseRoot "RELEASE_NOTES.md") $notes -Encoding UTF8
-Write-Host "Portable ZIP and installer created in $ReleaseRoot"
+Write-Host "Portable ZIP, installer and both matching source archives created in $ReleaseRoot"
