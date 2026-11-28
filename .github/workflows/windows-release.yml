@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: doom-windows-\${{ github.ref }}
+  group: doom-windows-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -45,7 +45,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: DOOM-Windows-x64-\${{ github.sha }}
+          name: DOOM-Windows-x64-${{ github.sha }}
           path: release/*
           if-no-files-found: error
           retention-days: 30
@@ -54,7 +54,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         shell: pwsh
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = $env:GITHUB_REF_NAME
           $files = @(
@@ -71,7 +71,7 @@ jobs:
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
         shell: pwsh
         env:
-          GH_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = "v1.0.0"
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
