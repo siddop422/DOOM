@@ -18,7 +18,7 @@ $candidates = @(
     (Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe")
 ) | Where-Object { $_ -and (Test-Path $_) }
 if (!$candidates) { throw "Inno Setup 6 not found. Install with: choco install innosetup -y" }
-& ($candidates | Select-Object -First 1) "/DSourceDir=$StageRoot" $InstallerScript
+& ($candidates | Select-Object -First 1) "/DSourceDir=$StageRoot" "/O$ReleaseRoot" $InstallerScript
 if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed: $LASTEXITCODE" }
 if (!(Test-Path (Join-Path $ReleaseRoot "DOOM-Setup.exe"))) { throw "Installer output was not created." }
 
