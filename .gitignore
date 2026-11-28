@@ -1,0 +1,15 @@
+# Local build output
+/build/
+/release/
+/dist/
+*.zip
+*.exe
+*.dll
+*.wad
+*.pdb
+
+# OS/editor files
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
