@@ -4,22 +4,25 @@ $RepoRoot = Split-Path -Parent $PSScriptRoot
 $StageRoot = Join-Path $RepoRoot "build\stage"
 $Exe = Join-Path $StageRoot "DOOM.exe"
 
-foreach ($name in @("DOOM.exe", "freedoom1.wad", "freedoom2.wad", "README.txt")) {
-    if (!(Test-Path (Join-Path $StageRoot $name))) { throw "Missing game file: $name" }
+foreach ($name in @("DOOM.exe", "freedoom1.wad", "freedoom2.wad", "README.txt", "libfluidsynth-3.dll")) {
+    if (!(Test-Path (Join-Path $StageRoot $name))) { throw "Missing game/runtime file: $name" }
 }
 
-# Launch a real campaign in windowed, silent mode. The GitHub runner is non-interactive,
-# so this validates process startup only and intentionally terminates the window afterward.
+# Launch a real campaign in windowed, silent mode. The hosted runner is non-interactive;
+# startup confirms Windows can resolve the engine's runtime DLL imports, then the process
+# is always stopped. A separate manual desktop test is still required for visual QA.
 $process = Start-Process -FilePath $Exe -WorkingDirectory $StageRoot -ArgumentList @("-iwad", "freedoom1.wad", "-window", "-nosound", "-nomusic") -PassThru
 try {
     Start-Sleep -Seconds 4
     $process.Refresh()
+    if ($process.HasExited -and $process.ExitCode -ne 0) {
+        throw "DOOM.exe exited during startup with code $($process.ExitCode)."
+    }
     if ($process.HasExited) {
-        if ($process.ExitCode -ne 0) { throw "DOOM.exe exited during startup with code $($process.ExitCode)." }
         Write-Host "DOOM.exe started and exited cleanly."
     }
     else {
-        Write-Host "DOOM.exe remained running for the startup smoke-test window."
+        Write-Host "DOOM.exe and its imported runtime DLLs loaded successfully."
     }
 }
 finally {
@@ -29,4 +32,4 @@ finally {
         Write-Host "Stopped smoke-test game process."
     }
 }
-Write-Host "Engine startup smoke test passed. This does not replace interactive visual/gameplay QA."
+Write-Host "Engine/runtime startup smoke test passed. This does not replace interactive visual/gameplay QA."
