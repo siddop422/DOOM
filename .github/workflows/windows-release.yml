@@ -10,7 +10,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: doom-windows-${{ github.ref }}
+  group: doom-windows-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
